@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Macdonald Hotels & Resorts — Mega Navigation v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0d1f2d;
+  --navy-mid:#132536;
+  --navy-lt:#1a3044;
+  --teal:#1a6b52;
+  --teal-mid:#1d7a5f;
+  --teal-lt:#2a9470;
+  --teal-xlt:#e6f2ee;
+  --gold:#c9a050;
+  --gold-lt:#e8d4a8;
+  --cream:#f5f0e8;
+  --white:#ffffff;
+  --muted:rgba(255,255,255,0.5);
+  --muted-hi:rgba(255,255,255,0.75);
+  --border:rgba(255,255,255,0.1);
+  --border-teal:rgba(26,107,82,0.4);
+  --nav-h:66px;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'Jost',system-ui,sans-serif;
+  --ease:cubic-bezier(0.22,0.61,0.36,1);
+  --mega-top:calc(var(--nav-h) + 34px);
+}
+body{font-family:var(--sans);background:#f0ede8;min-height:200vh}
+
+/* ── UTILITY BAR ── */
+.util{background:var(--navy);height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;position:sticky;top:0;z-index:1001}
+.util-left,.util-right{display:flex;align-items:center;gap:1.25rem}
+.util a{font-size:10.5px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.55);text-decoration:none;transition:color .18s}
+.util a:hover{color:var(--white)}
+.util .pipe{color:rgba(255,255,255,0.2);font-size:10px}
+.util-preferred{color:var(--gold) !important}
+.util-stars{color:var(--gold);font-size:9px;letter-spacing:1px}
+
+/* ── NAV SHELL ── */
+nav.mnav{
+  background:var(--navy-mid);
+  height:var(--nav-h);
+  display:flex;align-items:center;
+  padding:0 2rem;
+  position:sticky;top:34px;z-index:1000;
+  border-bottom:1px solid var(--border);
+}
+
+/* ── LOGO ── */
+.logo{flex-shrink:0;display:flex;align-items:center;gap:11px;text-decoration:none;margin-right:auto}
+.logo-crest{width:36px;height:42px}
+.logo-text{display:flex;flex-direction:column;line-height:1}
+.logo-text .w1{font-family:var(--serif);font-weight:400;font-size:20px;letter-spacing:0.22em;color:var(--white);text-transform:uppercase}
+.logo-text .w2{font-family:var(--sans);font-size:7.5px;letter-spacing:0.38em;text-transform:uppercase;color:rgba(255,255,255,0.55);margin-top:3px}
+
+/* ── LEVEL 1 ITEMS ── */
+.nitems{display:flex;align-items:stretch;height:100%;list-style:none;gap:0}
+.nitem{position:static}
+.nitem>a{
+  display:flex;align-items:center;gap:4px;
+  height:100%;padding:0 1rem;
+  font-size:11px;font-weight:400;letter-spacing:0.15em;text-transform:uppercase;
+  color:rgba(255,255,255,0.78);text-decoration:none;
+  position:relative;white-space:nowrap;
+  transition:color .18s;
+}
+.nitem>a::after{
+  content:'';position:absolute;bottom:0;left:1rem;right:1rem;height:2px;
+  background:var(--teal-lt);transform:scaleX(0);transition:transform .25s var(--ease);transform-origin:center;
+}
+.nitem:hover>a,.nitem.open>a{color:var(--white)}
+.nitem:hover>a::after,.nitem.open>a::after{transform:scaleX(1)}
+.chev{font-size:8px;opacity:0.5;display:inline-block;transition:transform .22s var(--ease)}
+.nitem:hover>a .chev,.nitem.open>a .chev{transform:rotate(180deg)}
+
+/* ── NAV CTAs ── */
+.nctas{display:flex;align-items:center;gap:0.6rem;margin-left:1.25rem;flex-shrink:0}
+.btn-ico{background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.6);display:flex;align-items:center;padding:6px;transition:color .18s}
+.btn-ico:hover{color:var(--white)}
+.btn-book{
+  font-size:10.5px;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;
+  background:var(--teal);color:var(--white);border:none;padding:10px 22px;
+  cursor:pointer;text-decoration:none;transition:background .2s;white-space:nowrap;
+}
+.btn-book:hover{background:var(--teal-lt)}
+.btn-member{
+  font-size:10.5px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;
+  background:none;color:var(--gold-lt);border:1px solid rgba(201,160,80,0.4);padding:9px 16px;
+  cursor:pointer;text-decoration:none;transition:all .2s;white-space:nowrap;
+}
+.btn-member:hover{background:rgba(201,160,80,0.1);border-color:var(--gold)}
+
+/* ══════════════════════════════════
+   MEGA PANEL
+══════════════════════════════════ */
+.mpanel{
+  position:fixed;top:var(--mega-top);left:0;right:0;
+  background:var(--navy-mid);
+  border-top:2px solid var(--teal);
+  border-bottom:1px solid var(--border);
+  box-shadow:0 20px 60px rgba(0,0,0,0.6);
+  opacity:0;pointer-events:none;
+  transform:translateY(-6px);
+  transition:opacity .26s var(--ease),transform .26s var(--ease);
+  z-index:998;
+}
+.nitem:hover .mpanel{opacity:1;pointer-events:auto;transform:translateY(0)}
+
+.minner{max-width:1340px;margin:0 auto;padding:0 2rem}
+
+/* ── COLUMN LAYOUT WRAPPER ── */
+.mcols{display:grid;gap:0;align-items:start}
+
+/* ── COLUMN ── */
+.mcol{padding:2rem 1.5rem 2rem 0}
+.mcol:last-child{padding-right:0}
+.mcol+.mcol{border-left:1px solid var(--border);padding-left:1.5rem}
+
+/* ── COL HEADERS ── */
+.clabel{
+  font-size:9px;font-weight:500;letter-spacing:0.28em;text-transform:uppercase;
+  color:var(--teal-lt);margin-bottom:0.9rem;padding-bottom:0.6rem;
+  border-bottom:1px solid var(--border-teal);
+}
+
+/* ── LINKS ── */
+.mlinks{list-style:none;display:flex;flex-direction:column}
+.mlinks li a{
+  display:flex;align-items:center;gap:7px;
+  font-size:12.5px;font-weight:300;
+  color:var(--muted-hi);text-decoration:none;
+  padding:5px 0;line-height:1.3;
+  transition:color .16s,padding-left .16s;
+  border-bottom:1px solid transparent;
+}
+.mlinks li a:hover{color:var(--white);padding-left:5px}
+.mlinks li a .loc{font-size:10px;color:var(--muted);display:block;margin-top:1px;font-weight:300;letter-spacing:0.04em}
+.mlinks li a.strong{font-weight:500;color:var(--white);font-size:13px}
+.mlinks li.sep{border-top:1px solid var(--border);margin:0.5rem 0}
+
+/* ── VIEW ALL CTA ── */
+.view-all{
+  display:inline-flex;align-items:center;gap:5px;
+  margin-top:0.9rem;
+  font-size:10px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--teal-lt);text-decoration:none;transition:gap .18s,color .18s;
+}
+.view-all:hover{gap:9px;color:white}
+.view-all::after{content:'→';font-size:11px}
+
+/* ── PROMO CARD ── */
+.promo{
+  background:var(--navy-lt);
+  border:1px solid var(--border-teal);
+  padding:0;overflow:hidden;
+  display:flex;flex-direction:column;
+  align-self:stretch;
+}
+.promo-img{
+  width:100%;height:140px;object-fit:cover;display:block;
+  background:var(--navy-lt);
+}
+.promo-img-placeholder{
+  width:100%;height:140px;
+  background:linear-gradient(135deg,var(--teal) 0%,var(--navy) 100%);
+  display:flex;align-items:center;justify-content:center;
+}
+.promo-body{padding:1.25rem}
+.promo-eye{font-size:9px;font-weight:500;letter-spacing:0.26em;text-transform:uppercase;color:var(--teal-lt);margin-bottom:0.4rem}
+.promo-title{font-family:var(--serif);font-weight:300;font-size:21px;color:var(--white);line-height:1.2;margin-bottom:0.6rem}
+.promo-desc{font-size:11.5px;font-weight:300;color:var(--muted);line-height:1.65;margin-bottom:1.1rem}
+.promo-cta{
+  display:inline-block;
+  font-size:10px;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;
+  background:var(--teal);color:var(--white);padding:10px 18px;
+  text-decoration:none;transition:background .18s;
+}
+.promo-cta:hover{background:var(--teal-lt)}
+.promo-cta.gold-cta{background:var(--gold);color:var(--navy)}
+.promo-cta.gold-cta:hover{background:var(--gold-lt)}
+
+/* ── HOTEL CARD GRID (visual style) ── */
+.hotel-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.hcard{
+  background:var(--navy-lt);
+  border:1px solid var(--border);
+  padding:10px 12px;
+  text-decoration:none;
+  transition:border-color .18s,background .18s;
+  display:block;
+}
+.hcard:hover{border-color:var(--teal-lt);background:rgba(26,107,82,0.12)}
+.hcard .hname{font-size:12px;font-weight:400;color:var(--white);line-height:1.25;margin-bottom:2px}
+.hcard .hloc{font-size:10px;font-weight:300;color:var(--teal-lt);letter-spacing:0.04em}
+.hcard .htype{font-size:9px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+
+/* ── RESORT BADGE ── */
+.rbadge{
+  display:inline-block;font-size:8.5px;font-weight:500;letter-spacing:0.16em;
+  text-transform:uppercase;background:rgba(26,107,82,0.25);color:var(--teal-lt);
+  padding:2px 6px;margin-bottom:4px;
+}
+
+/* ── SPAIN HIGHLIGHT ── */
+.spain-block{
+  background:rgba(201,160,80,0.08);
+  border:1px solid rgba(201,160,80,0.25);
+  padding:12px;margin-bottom:8px;
+}
+.spain-block .sb-label{font-size:9px;font-weight:500;letter-spacing:0.22em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+
+/* ── BOTTOM BAR ── */
+.mbot{
+  background:rgba(0,0,0,0.25);
+  border-top:1px solid var(--border);
+  padding:0.6rem 0;
+}
+.mbot-inner{max-width:1340px;margin:0 auto;padding:0 2rem;display:flex;align-items:center;gap:1.5rem}
+.mbot-inner a{font-size:10.5px;font-weight:400;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .16s}
+.mbot-inner a:hover{color:var(--teal-lt)}
+.mbot-sep{color:var(--border);font-size:10px}
+
+/* ── QUICK STATS ROW ── */
+.stats-row{display:flex;gap:1rem;margin-bottom:1.1rem}
+.stat-chip{
+  background:rgba(26,107,82,0.15);border:1px solid var(--border-teal);
+  padding:6px 12px;text-align:center;
+}
+.stat-chip .sn{font-family:var(--serif);font-size:22px;font-weight:300;color:var(--white);display:block;line-height:1}
+.stat-chip .sl{font-size:8.5px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:var(--teal-lt);display:block;margin-top:2px}
+
+/* ══════════════════════════════════
+   PAGE DEMO BODY
+══════════════════════════════════ */
+.demo-hero{
+  background:var(--navy);padding:5rem 2rem 3.5rem;text-align:center;
+  border-bottom:2px solid var(--teal);
+}
+.demo-hero h1{font-family:var(--serif);font-weight:300;font-size:clamp(38px,5vw,62px);color:var(--white);letter-spacing:0.1em;line-height:1.1;margin-bottom:0.5rem}
+.demo-hero p{font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:var(--teal-lt);font-weight:400}
+.demo-body{max-width:960px;margin:3rem auto;padding:0 2rem 5rem}
+.demo-note{background:var(--navy-mid);border:1px solid var(--border-teal);border-left:3px solid var(--teal);padding:1.25rem 1.5rem;margin-bottom:1.5rem}
+.demo-note h3{font-family:var(--serif);font-size:18px;font-weight:400;color:var(--white);margin-bottom:0.4rem}
+.demo-note p{font-size:12.5px;font-weight:300;color:rgba(255,255,255,0.6);line-height:1.7}
+.demo-note strong{color:var(--teal-lt);font-weight:400}
+.demo-label{font-size:10px;font-weight:500;letter-spacing:0.22em;text-transform:uppercase;color:var(--teal);text-align:center;margin-bottom:1rem;margin-top:2.5rem}
+</style>
+</head>
+<body>
+
+<!-- ═══ UTILITY BAR ═══ -->
+<div class="util">
+  <div class="util-left">
+    <a href="#" class="util-preferred">★ Macdonald Preferred</a>
+    <span class="pipe">|</span>
+    <a href="#">Sign In</a>
+  </div>
+  <div class="util-right">
+    <a href="#">Gift Vouchers</a>
+    <span class="pipe">|</span>
+    <a href="#">Meetings Enquiry</a>
+    <span class="pipe">|</span>
+    <a href="#">Contact Us</a>
+    <span class="pipe">|</span>
+    <a href="#">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    </a>
+  </div>
+</div>
+
+<!-- ═══ MAIN NAV ═══ -->
+<nav class="mnav" role="navigation" aria-label="Main navigation">
+
+  <!-- LOGO -->
+  <a href="https://www.macdonaldhotels.co.uk" class="logo">
+    <svg class="logo-crest" viewBox="0 0 72 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M36 2L4 14v28c0 20 14 34 32 40 18-6 32-20 32-40V14L36 2z" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+      <path d="M36 2L4 14v28c0 20 14 34 32 40 18-6 32-20 32-40V14L36 2z" fill="rgba(255,255,255,0.04)"/>
+      <text x="36" y="48" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="26" font-weight="300" fill="rgba(255,255,255,0.9)" letter-spacing="2">M</text>
+    </svg>
+    <div class="logo-text">
+      <span class="w1">Macdonald</span>
+      <span class="w2">Hotels &amp; Resorts</span>
+    </div>
+  </a>
+
+  <!-- ═══ NAV ITEMS ═══ -->
+  <ul class="nitems">
+
+    <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+         1. HOTELS & RESORTS
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+    <li class="nitem">
+      <a href="https://www.macdonaldhotels.co.uk/hotels" aria-haspopup="true">
+        Hotels &amp; Resorts <span class="chev">▾</span>
+      </a>
+      <div class="mpanel">
+        <div class="minner">
+          <div class="mcols" style="grid-template-columns:1.1fr 1fr 1fr 1fr 1fr 240px;min-height:0">
+
+            <!-- Col 1: Browse Hubs -->
+            <div class="mcol">
+              <p class="clabel">Browse By Region</p>
+              <div class="stats-row">
+                <div class="stat-chip"><span class="sn">29</span><span class="sl">Hotels</span></div>
+                <div class="stat-chip"><span class="sn">9</span><span class="sl">Resorts</span></div>
+              </div>
+              <ul class="mlinks">
+                <li><a href="https://www.macdonaldhotels.co.uk/hotels" class="strong">All Destinations</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/hotels/scotland">Scotland</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/hotels/england">England</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/hotels/wales">Wales</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/hotels/spain">Spain</a></li>
+              </ul>
+              <a href="https://www.macdonaldhotels.co.uk/hotels" class="view-all">View all properties</a>
+            </div>
+
+            <!-- Col 2: Scotland Hotels -->
+            <div class="mcol">
+              <p class="clabel">Scotland</p>
+              <ul class="mlinks">
+                <li><a href="https://www.macdonaldhotels.co.uk/pittodrie-house"><span>Pittodrie House</span><span class="loc">Aberdeenshire</span></a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/norwood-hall"><span>Norwood Hall</span><span class="loc">Aberdeen</span></a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/houstoun-house"><span>Houstoun House</span><span class="loc">Edinburgh</span></a></li>
+                <li><a href="#"><span>Crutherland House</span><span class="loc">Glasgow</span></a></li>
+                <li><a href="#"><span>Drumossie Hotel</span><span class="loc">Inverness</span></a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/ness-side"><span>Ness Side</span><span class="loc">Inverness</span></a></li>
+                <li><a href="#"><span>Inchyra Hotel &amp; Spa</span><span class="loc">Stirling</span></a></li>
+                <li><a href="#"><span>Cardrona Hotel</span><span class="loc">Scottish Borders</span></a></li>
+                <li><a href="#"><span>Marine Hotel &amp; Spa</span><span class="loc">North Berwick</span></a></li>
+                <li><a href="#"><span>Rusacks Hotel</span><span class="loc">St Andrews</span></a></li>
+              </ul>
+              <p class="clabel" style="margin-top:1rem">Scotland · Resorts</p>
+              <ul class="mlinks">
+                <li><a href="https://www.macdonaldhotels.co.uk/spey-valley"><span><span class="rbadge">Resort</span> Spey Valley</span><span class="loc">Aviemore</span></a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/lochanhully"><span><span class="rbadge">Resort</span> Lochanhully</span><span class="loc">Aviemore</span></a></li>
+                <li><a href="#"><span><span class="rbadge">Resort</span> Forest Hills</span><span class="loc">Aberfoyle</span></a></li>
+                <li><a href="#"><span><span class="rbadge">Resort</span> Highlands Hotel</span><span class="loc">Aviemore</span></a></li>
+              </ul>
+            </div>
+
+            <!-- Col 3: England + Lake District -->
+            <div class="mcol">
+              <p class="clabel">North England</p>
+              <ul class="mlinks">
+                <li><a href="https://www.macdonaldhotels.co.uk/linden-hall"><span>Linden Hall</span><span class="loc">Northumberland</span></a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/kilhey-court"><span>Kilhey Court</span><span class="loc">Wigan</span></a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/new-blossoms"><span>New Blossoms</span><span class="loc">Chester</span></a></li>
+                <li><a href="#"><span>Craxton Wood</span><span class="loc">Cheshire</span></a></li>
+                <li><a href="#"><span>Hill Valley</span><span class="loc">Shropshire</span></a></li>
+                <li><a href="#"><span>Manchester Hotel</span><span class="loc">Manchester</span></a></li>
+              </ul>
+              <p class="clabel" style="margin-top:0.9rem">The Lake District</p>
+              <ul class="mlinks">
+                <li><a href="https://www.macdonaldhotels.co.uk/leeming-house"><span>Leeming House</span><span class="loc">Ullswater</span></a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/old-england"><span>Old England</span><span class="loc">Windermere</span></a></li>
+              </ul>
+              <p class="clabel" style="margin-top:0.9rem">Midlands</p>
+              <ul class="mlinks">
+                <li><a href="#"><span>Alveston Manor</span><span class="loc">Stratford-upon-Avon</span></a></li>
+                <li><a href="#"><span>Ansty Hall</span><span class="loc">Coventry</span></a></li>
+                <li><a href="#"><span>Burlington Hotel</span><span class="loc">Birmingham</span></a></li>
+                <li><a href="#"><span>Swan's Nest</span><span class="loc">Stratford-upon-Avon</span></a></li>
+              </ul>
+            </div>
+
+            <!-- Col 4: South + Wales + Spain Hotels -->
+            <div class="mcol">
+              <p class="clabel">South England</p>
+              <ul class="mlinks">
+                <li><a href="https://www.macdonaldhotels.co.uk/windsor"><span>Windsor Hotel</span><span class="loc">Windsor</span></a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/botley-park"><span>Botley Park</span><span class="loc">Southampton</span></a></li>
+                <li><a href="#"><span>Berystede Hotel &amp; Spa</span><span class="loc">Ascot</span></a></li>
+                <li><a href="#"><span>Bath Spa Hotel</span><span class="loc">Bath</span></a></li>
+                <li><a href="#"><span>The Bear Hotel</span><span class="loc">Oxfordshire</span></a></li>
+                <li><a href="#"><span>Frimley Hall</span><span class="loc">Camberley</span></a></li>
+                <li><a href="#"><span>Compleat Angler</span><span class="loc">Marlow</span></a></li>
+                <li><a href="#">Haycock Hotel</a></li>
+              </ul>
+              <p class="clabel" style="margin-top:0.9rem">Wales</p>
+              <ul class="mlinks">
+                <li><a href="https://www.macdonaldhotels.co.uk/plas-talgarth"><span><span class="rbadge">Resort</span> Plas Talgarth</span><span class="loc">Aberdyfi</span></a></li>
+              </ul>
+            </div>
+
+            <!-- Col 5: Spain -->
+            <div class="mcol">
+              <div class="spain-block">
+                <p class="sb-label">☀ Spain · Costa del Sol</p>
+                <ul class="mlinks">
+                  <li><a href="https://www.macdonaldhotels.co.uk/villacana"><span><span class="rbadge">Resort</span> Villacana Resort</span><span class="loc">Estepona</span></a></li>
+                  <li><a href="https://www.macdonaldhotels.co.uk/leila-playa"><span><span class="rbadge">Resort</span> Leila Playa Resort</span><span class="loc">Calahonda</span></a></li>
+                  <li><a href="https://www.macdonaldhotels.co.uk/la-ermita"><span><span class="rbadge">Resort</span> La Ermita Resort</span><span class="loc">Mijas, Costa del Sol</span></a></li>
+                  <li><a href="#"><span><span class="rbadge">Resort</span> Doña Lola Resort</span><span class="loc">Calahonda</span></a></li>
+                </ul>
+                <a href="https://www.macdonaldhotels.co.uk/hotels/spain" class="view-all" style="margin-top:0.75rem">Spain properties</a>
+              </div>
+              <p class="clabel">Scotland · Woodland</p>
+              <ul class="mlinks">
+                <li><a href="#"><span><span class="rbadge">Resort</span> Woodland Lodges</span><span class="loc">Aviemore</span></a></li>
+              </ul>
+              <a href="https://www.macdonaldhotels.co.uk/hotels" class="view-all">All 38 properties</a>
+            </div>
+
+            <!-- Promo -->
+            <div class="mcol" style="padding:0">
+              <div class="promo" style="height:100%">
+                <div class="promo-img-placeholder">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                </div>
+                <div class="promo-body">
+                  <p class="promo-eye">Our Collection</p>
+                  <p class="promo-title">4 &amp; 5 Star Hotels &amp; Resorts</p>
+                  <p class="promo-desc">29 hotels and 9 resorts across Scotland, England, Wales &amp; Spain. Book direct for the best rates.</p>
+                  <a href="https://www.macdonaldhotels.co.uk/hotels" class="promo-cta">Find Your Hotel</a>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /mcols -->
+        </div><!-- /minner -->
+        <div class="mbot"><div class="mbot-inner">
+          <a href="https://www.macdonaldhotels.co.uk/hotels/england">England</a>
+          <span class="mbot-sep">·</span>
+          <a href="https://www.macdonaldhotels.co.uk/hotels/scotland">Scotland</a>
+          <span class="mbot-sep">·</span>
+          <a href="https://www.macdonaldhotels.co.uk/hotels/wales">Wales</a>
+          <span class="mbot-sep">·</span>
+          <a href="https://www.macdonaldhotels.co.uk/hotels/spain">Spain &amp; Resorts</a>
+          <span class="mbot-sep">·</span>
+          <a href="https://www.macdonaldhotels.co.uk/self-catering">Self-Catering</a>
+        </div></div>
+      </div>
+    </li><!-- /hotels -->
+
+    <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+         2. BREAKS & OFFERS
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+    <li class="nitem">
+      <a href="https://www.macdonaldhotels.co.uk/offers" aria-haspopup="true">
+        Breaks &amp; Offers <span class="chev">▾</span>
+      </a>
+      <div class="mpanel">
+        <div class="minner">
+          <div class="mcols" style="grid-template-columns:1fr 1fr 1fr 240px">
+            <!-- Col 1 -->
+            <div class="mcol">
+              <p class="clabel">Offers Hub</p>
+              <ul class="mlinks">
+                <li><a href="https://www.macdonaldhotels.co.uk/offers" class="strong">All Current Offers</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/self-catering">Self-Catering Breaks</a></li>
+              </ul>
+              <p class="clabel" style="margin-top:1.1rem">Break Types</p>
+              <ul class="mlinks">
+                <li><a href="https://www.macdonaldhotels.co.uk/spa/breaks">Spa Breaks</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/golf/breaks">Golf Breaks</a></li>
+                <li><a href="#">Romantic Breaks</a></li>
+                <li><a href="#">Family Breaks</a></li>
+              </ul>
+            </div>
+            <!-- Col 2 -->
+            <div class="mcol">
+              <p class="clabel">Featured Packages</p>
+              <ul class="mlinks">
+                <li><a href="https://www.macdonaldhotels.co.uk/offers/refuel-recharge-reset">Refuel, Recharge &amp; Reset</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/offers/chester-zoo-package-breaks">Chester Zoo Breaks</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/offers/park-cruise-in-southampton">Park &amp; Cruise – Southampton</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/offers/highlands-hotel-stay-package">Highlands Hotel Stay</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/offers/five-sisters-zoo">Five Sisters Zoo Package</a></li>
+              </ul>
+            </div>
+            <!-- Col 3 -->
+            <div class="mcol">
+              <p class="clabel">Preferred Member Deals</p>
+              <div class="spain-block">
+                <p class="sb-label" style="color:var(--gold)">★ Exclusive Savings</p>
+                <ul class="mlinks">
+                  <li><a href="#" style="color:var(--gold-lt)">Up to 25% off selected stays</a></li>
+                  <li><a href="#">Extra night promotions</a></li>
+                  <li><a href="#">F&amp;B credit per stay</a></li>
+                </ul>
+              </div>
+              <a href="#" class="view-all">Join Macdonald Preferred</a>
+            </div>
+            <!-- Promo -->
+            <div class="mcol" style="padding:0">
+              <div class="promo" style="height:100%">
+                <div class="promo-img-placeholder" style="background:linear-gradient(135deg,#0d4a3a 0%,#0d1f2d 100%)">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                </div>
+                <div class="promo-body">
+                  <p class="promo-eye">Limited Time</p>
+                  <p class="promo-title">Spring &amp; Summer Offers</p>
+                  <p class="promo-desc">Book by 30 April 2026 for stays through October. Save up to 25% with Macdonald Preferred.</p>
+                  <a href="https://www.macdonaldhotels.co.uk/offers" class="promo-cta">Browse Offers</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mbot"><div class="mbot-inner">
+          <a href="https://www.macdonaldhotels.co.uk/offers">All Offers</a>
+          <span class="mbot-sep">·</span>
+          <a href="https://www.macdonaldhotels.co.uk/spa/breaks">Spa Breaks</a>
+          <span class="mbot-sep">·</span>
+          <a href="https://www.macdonaldhotels.co.uk/golf/breaks">Golf Breaks</a>
+          <span class="mbot-sep">·</span>
+          <a href="https://www.macdonaldhotels.co.uk/self-catering">Self-Catering</a>
+        </div></div>
+      </div>
+    </li><!-- /breaks -->
+
+    <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+         3. SPA & LEISURE
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+    <li class="nitem">
+      <a href="https://www.macdonaldhotels.co.uk/spa" aria-haspopup="true">
+        Spa &amp; Leisure <span class="chev">▾</span>
+      </a>
+      <div class="mpanel">
+        <div class="minner">
+          <div class="mcols" style="grid-template-columns:1fr 1fr 1.2fr 240px">
+            <!-- Col 1 -->
+            <div class="mcol">
+              <p class="clabel">Spa Experiences</p>
+              <ul class="mlinks">
+                <li><a href="https://www.macdonaldhotels.co.uk/spa" class="strong">Spa Overview</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/spa/days">Spa Days</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/spa/breaks">Spa Breaks</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/spa/breaks/essential">Essential Spa Breaks</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/spa/treatments">Treatments</a></li>
+              </ul>
+              <a href="https://www.macdonaldhotels.co.uk/spa/days" class="view-all">Browse 40+ spa days</a>
+            </div>
+            <!-- Col 2 -->
+            <div class="mcol">
+              <p class="clabel">Leisure &amp; Fitness</p>
+              <ul class="mlinks">
+                <li><a href="https://www.macdonaldhotels.co.uk/leisure" class="strong">Leisure Clubs</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/leisure/memberships">Memberships</a></li>
+              </ul>
+              <p class="clabel" style="margin-top:1.1rem">Spa by Region</p>
+              <ul class="mlinks">
+                <li><a href="#">Scotland Spas</a></li>
+                <li><a href="#">North England Spas</a></li>
+                <li><a href="#">South England Spas</a></li>
+              </ul>
+            </div>
+            <!-- Col 3 -->
+            <div class="mcol">
+              <p class="clabel">16 Spa Destinations</p>
+              <div class="hotel-grid">
+                <div style="padding:8px 10px;background:var(--navy-lt);border:1px solid var(--border)">
+                  <div style="font-size:11px;font-weight:400;color:var(--white)">Berystede</div>
+                  <div style="font-size:9.5px;color:var(--teal-lt)">Ascot</div>
+                </div>
+                <div style="padding:8px 10px;background:var(--navy-lt);border:1px solid var(--border)">
+                  <div style="font-size:11px;font-weight:400;color:var(--white)">Botley Park</div>
+                  <div style="font-size:9.5px;color:var(--teal-lt)">Southampton</div>
+                </div>
+                <div style="padding:8px 10px;background:var(--navy-lt);border:1px solid var(--border)">
+                  <div style="font-size:11px;font-weight:400;color:var(--white)">Forest Hills</div>
+                  <div style="font-size:9.5px;color:var(--teal-lt)">Aberfoyle</div>
+                </div>
+                <div style="padding:8px 10px;background:var(--navy-lt);border:1px solid var(--border)">
+                  <div style="font-size:11px;font-weight:400;color:var(--white)">Frimley Hall</div>
+                  <div style="font-size:9.5px;color:var(--teal-lt)">Camberley</div>
+                </div>
+                <div style="padding:8px 10px;background:var(--navy-lt);border:1px solid var(--border)">
+                  <div style="font-size:11px;font-weight:400;color:var(--white)">Inchyra</div>
+                  <div style="font-size:9.5px;color:var(--teal-lt)">Stirling</div>
+                </div>
+                <div style="padding:8px 10px;background:var(--navy-lt);border:1px solid var(--border)">
+                  <div style="font-size:11px;font-weight:400;color:var(--white)">Linden Hall</div>
+                  <div style="font-size:9.5px;color:var(--teal-lt)">Northumberland</div>
+                </div>
+                <div style="padding:8px 10px;background:var(--navy-lt);border:1px solid var(--border)">
+                  <div style="font-size:11px;font-weight:400;color:var(--white)">Marine Hotel</div>
+                  <div style="font-size:9.5px;color:var(--teal-lt)">North Berwick</div>
+                </div>
+                <div style="padding:8px 10px;background:var(--navy-lt);border:1px solid var(--border)">
+                  <div style="font-size:11px;font-weight:400;color:var(--white)">Old England</div>
+                  <div style="font-size:9.5px;color:var(--teal-lt)">Windermere</div>
+                </div>
+              </div>
+              <a href="https://www.macdonaldhotels.co.uk/spa" class="view-all">All 16 spa hotels</a>
+            </div>
+            <!-- Promo -->
+            <div class="mcol" style="padding:0">
+              <div class="promo" style="height:100%">
+                <div class="promo-img-placeholder" style="background:linear-gradient(135deg,#1a3044 0%,#0d4a3a 100%)">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <div class="promo-body">
+                  <p class="promo-eye">Unwind &amp; Restore</p>
+                  <p class="promo-title">Award-Winning Spa Days &amp; Breaks</p>
+                  <p class="promo-desc">Indulge at one of 16 luxury spa destinations across the UK. Treatments, pools, and pure relaxation.</p>
+                  <a href="https://www.macdonaldhotels.co.uk/spa/days" class="promo-cta">Book a Spa Day</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mbot"><div class="mbot-inner">
+          <a href="https://www.macdonaldhotels.co.uk/spa/days">Spa Days</a>
+          <span class="mbot-sep">·</span>
+          <a href="https://www.macdonaldhotels.co.uk/spa/breaks">Spa Breaks</a>
+          <span class="mbot-sep">·</span>
+          <a href="https://www.macdonaldhotels.co.uk/spa/treatments">Treatments</a>
+          <span class="mbot-sep">·</span>
+          <a href="https://www.macdonaldhotels.co.uk/leisure/memberships">Leisure Memberships</a>
+        </div></div>
+      </div>
+    </li><!-- /spa -->
+
+    <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+         4. GOLF
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+    <li class="nitem">
+      <a href="https://www.macdonaldhotels.co.uk/golf" aria-haspopup="true">
+        Golf <span class="chev">▾</span>
+      </a>
+      <div class="mpanel">
+        <div class="minner">
+          <div class="mcols" style="grid-template-columns:1fr 1fr 1.1fr 240px">
+            <!-- Col 1 -->
+            <div class="mcol">
+              <p class="clabel">Golf Overview</p>
+              <ul class="mlinks">
+                <li><a href="https://www.macdonaldhotels.co.uk/golf" class="strong">Golf Home</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/golf/breaks">Golf Breaks</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/golf/days">Golf Days</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/golf/membership">Golf Membership</a></li>
+              </ul>
+              <p class="clabel" style="margin-top:1.1rem">UK Courses</p>
+              <ul class="mlinks">
+                <li><a href="#"><span>Portal Hotel, Golf &amp; Spa</span><span class="loc">Cheshire</span></a></li>
+                <li><a href="#"><span>Linden Hall Golf</span><span class="loc">Northumberland</span></a></li>
+                <li><a href="#"><span>Cardrona Golf &amp; Spa</span><span class="loc">Scottish Borders</span></a></li>
+                <li><a href="#"><span>Hill Valley Golf</span><span class="loc">Shropshire</span></a></li>
+                <li><a href="#"><span>Spey Valley Golf</span><span class="loc">Aviemore</span></a></li>
+                <li><a href="#"><span>Inchyra Golf</span><span class="loc">Stirling</span></a></li>
+                <li><a href="#"><span>Forest Hills Golf</span><span class="loc">Aberfoyle</span></a></li>
+                <li><a href="#"><span>Craxton Wood Golf</span><span class="loc">Cheshire</span></a></li>
+              </ul>
+            </div>
+            <!-- Col 2: Spain Golf - highlighted -->
+            <div class="mcol">
+              <p class="clabel">Spain · Golf</p>
+              <div class="spain-block" style="margin-bottom:1rem">
+                <p class="sb-label">☀ Costa del Sol Courses</p>
+                <ul class="mlinks">
+                  <li><a href="https://www.macdonaldhotels.co.uk/hotels/spain" style="color:var(--gold-lt)"><span style="font-weight:500">Spanish Golf Breaks</span><span class="loc">Marbella &amp; Costa del Sol</span></a></li>
+                  <li><a href="https://www.macdonaldhotels.co.uk/hotels/spain"><span>Spanish Golf Championships</span><span class="loc">Tournament packages available</span></a></li>
+                  <li><a href="https://www.macdonaldhotels.co.uk/villacana"><span>Villacana Resort Golf</span><span class="loc">Estepona</span></a></li>
+                  <li><a href="https://www.macdonaldhotels.co.uk/leila-playa"><span>Leila Playa Golf</span><span class="loc">Calahonda</span></a></li>
+                  <li><a href="https://www.macdonaldhotels.co.uk/la-ermita"><span>La Ermita Golf</span><span class="loc">Mijas</span></a></li>
+                </ul>
+                <a href="https://www.macdonaldhotels.co.uk/golf/breaks" class="view-all">Spain golf breaks</a>
+              </div>
+              <div style="background:rgba(201,160,80,0.1);border:1px solid rgba(201,160,80,0.3);padding:12px">
+                <p style="font-size:9px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:6px">☀ Why Golf in Spain?</p>
+                <p style="font-size:11px;font-weight:300;color:rgba(255,255,255,0.6);line-height:1.65">300+ days of sunshine, championship courses and 5-star resort stays on the Costa del Sol.</p>
+              </div>
+            </div>
+            <!-- Col 3 -->
+            <div class="mcol">
+              <p class="clabel">8 Golf Courses</p>
+              <div class="hotel-grid">
+                <div style="padding:8px 10px;background:var(--navy-lt);border:1px solid var(--border)">
+                  <div style="font-size:11px;font-weight:400;color:var(--white)">Portal Hotel</div>
+                  <div style="font-size:9.5px;color:var(--teal-lt)">Cheshire</div>
+                </div>
+                <div style="padding:8px 10px;background:var(--navy-lt);border:1px solid var(--border)">
+                  <div style="font-size:11px;font-weight:400;color:var(--white)">Linden Hall</div>
+                  <div style="font-size:9.5px;color:var(--teal-lt)">Northumberland</div>
+                </div>
+                <div style="padding:8px 10px;background:var(--navy-lt);border:1px solid var(--border)">
+                  <div style="font-size:11px;font-weight:400;color:var(--white)">Cardrona</div>
+                  <div style="font-size:9.5px;color:var(--teal-lt)">Scottish Borders</div>
+                </div>
+                <div style="padding:8px 10px;background:var(--navy-lt);border:1px solid var(--border)">
+                  <div style="font-size:11px;font-weight:400;color:var(--white)">Spey Valley</div>
+                  <div style="font-size:9.5px;color:var(--teal-lt)">Aviemore</div>
+                </div>
+                <div style="padding:8px 10px;background:rgba(201,160,80,0.1);border:1px solid rgba(201,160,80,0.3)">
+                  <div style="font-size:11px;font-weight:400;color:var(--gold-lt)">Villacana</div>
+                  <div style="font-size:9.5px;color:var(--gold)">Spain ☀</div>
+                </div>
+                <div style="padding:8px 10px;background:rgba(201,160,80,0.1);border:1px solid rgba(201,160,80,0.3)">
+                  <div style="font-size:11px;font-weight:400;color:var(--gold-lt)">Leila Playa</div>
+                  <div style="font-size:9.5px;color:var(--gold)">Spain ☀</div>
+                </div>
+                <div style="padding:8px 10px;background:rgba(201,160,80,0.1);border:1px solid rgba(201,160,80,0.3)">
+                  <div style="font-size:11px;font-weight:400;color:var(--gold-lt)">La Ermita</div>
+                  <div style="font-size:9.5px;color:var(--gold)">Spain ☀</div>
+                </div>
+                <div style="padding:8px 10px;background:var(--navy-lt);border:1px solid var(--border)">
+                  <div style="font-size:11px;font-weight:400;color:var(--white)">Hill Valley</div>
+                  <div style="font-size:9.5px;color:var(--teal-lt)">Shropshire</div>
+                </div>
+              </div>
+              <a href="https://www.macdonaldhotels.co.uk/golf" class="view-all">Golf membership info</a>
+            </div>
+            <!-- Promo -->
+            <div class="mcol" style="padding:0">
+              <div class="promo" style="height:100%">
+                <div class="promo-img-placeholder" style="background:linear-gradient(135deg,#2a6e3f 0%,#c9a050 100%)">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1"><circle cx="12" cy="8" r="3"/><path d="M12 11v10M8 21h8"/></svg>
+                </div>
+                <div class="promo-body">
+                  <p class="promo-eye">Tee Off in Style</p>
+                  <p class="promo-title">Golf Breaks UK &amp; Spain</p>
+                  <p class="promo-desc">8 premier courses across the UK and Costa del Sol. Combine championship golf with luxury accommodation.</p>
+                  <a href="https://www.macdonaldhotels.co.uk/golf/breaks" class="promo-cta" style="display:block;margin-bottom:8px">Book a Golf Break</a>
+                  <a href="https://www.macdonaldhotels.co.uk/golf/breaks" class="promo-cta gold-cta">Spain Golf ☀</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mbot"><div class="mbot-inner">
+          <a href="https://www.macdonaldhotels.co.uk/golf/breaks">Golf Breaks</a>
+          <span class="mbot-sep">·</span>
+          <a href="https://www.macdonaldhotels.co.uk/golf/days">Golf Days</a>
+          <span class="mbot-sep">·</span>
+          <a href="https://www.macdonaldhotels.co.uk/golf/membership">Membership</a>
+          <span class="mbot-sep">·</span>
+          <a href="https://www.macdonaldhotels.co.uk/hotels/spain">Spain Golf Holidays</a>
+        </div></div>
+      </div>
+    </li><!-- /golf -->
+
+    <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+         5. WEDDINGS & EVENTS
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+    <li class="nitem">
+      <a href="https://www.macdonaldhotels.co.uk/weddings" aria-haspopup="true">
+        Weddings &amp; Events <span class="chev">▾</span>
+      </a>
+      <div class="mpanel">
+        <div class="minner">
+          <div class="mcols" style="grid-template-columns:1fr 1fr 1fr 240px">
+            <!-- Col 1 -->
+            <div class="mcol">
+              <p class="clabel">Weddings</p>
+              <ul class="mlinks">
+                <li><a href="https://www.macdonaldhotels.co.uk/weddings" class="strong">Wedding Overview</a></li>
+                <li><a href="#">Country House Weddings</a></li>
+                <li><a href="#">Spa Hotel Weddings</a></li>
+                <li><a href="#">Intimate Weddings</a></li>
+                <li><a href="#">Wedding Packages</a></li>
+              </ul>
+              <a href="https://www.macdonaldhotels.co.uk/weddings" class="view-all">Plan your wedding</a>
+            </div>
+            <!-- Col 2 -->
+            <div class="mcol">
+              <p class="clabel">Meetings &amp; Events</p>
+              <ul class="mlinks">
+                <li><a href="https://www.macdonaldhotels.co.uk/meetings-events" class="strong">Events Overview</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/meetings-events/events-celebrations">Events &amp; Celebrations</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/meetings-events/events-celebrations/family-gatherings">Family Gatherings</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/meetings-events/business-events">Business Events</a></li>
+                <li><a href="#">Christmas Parties</a></li>
+                <li><a href="#">Team Building</a></li>
+              </ul>
+              <a href="https://www.macdonaldhotels.co.uk/meetings-events" class="view-all">Submit an enquiry</a>
+            </div>
+            <!-- Col 3 -->
+            <div class="mcol">
+              <p class="clabel">Popular Venues</p>
+              <ul class="mlinks">
+                <li><a href="#"><span>Windsor Hotel</span><span class="loc">Royal Windsor, Berkshire</span></a></li>
+                <li><a href="#"><span>Alveston Manor</span><span class="loc">Stratford-upon-Avon</span></a></li>
+                <li><a href="#"><span>Pittodrie House</span><span class="loc">Aberdeenshire</span></a></li>
+                <li><a href="#"><span>Linden Hall</span><span class="loc">Northumberland</span></a></li>
+                <li><a href="#"><span>Houstoun House</span><span class="loc">Edinburgh</span></a></li>
+              </ul>
+              <a href="https://www.macdonaldhotels.co.uk/meetings-events" class="view-all">Find all venues</a>
+            </div>
+            <!-- Promo -->
+            <div class="mcol" style="padding:0">
+              <div class="promo" style="height:100%">
+                <div class="promo-img-placeholder" style="background:linear-gradient(135deg,#2d1a3d 0%,#1a3044 100%)">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                </div>
+                <div class="promo-body">
+                  <p class="promo-eye">Celebrate With Us</p>
+                  <p class="promo-title">Weddings &amp; Special Events</p>
+                  <p class="promo-desc">Stunning venues across the UK. From intimate country house weddings to grand celebrations.</p>
+                  <a href="https://www.macdonaldhotels.co.uk/weddings" class="promo-cta">Start Planning</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mbot"><div class="mbot-inner">
+          <a href="https://www.macdonaldhotels.co.uk/weddings">Weddings</a>
+          <span class="mbot-sep">·</span>
+          <a href="https://www.macdonaldhotels.co.uk/meetings-events/business-events">Business Events</a>
+          <span class="mbot-sep">·</span>
+          <a href="https://www.macdonaldhotels.co.uk/meetings-events/events-celebrations">Celebrations</a>
+          <span class="mbot-sep">·</span>
+          <a href="https://www.macdonaldhotels.co.uk/meetings-events/events-celebrations/family-gatherings">Family Gatherings</a>
+        </div></div>
+      </div>
+    </li><!-- /weddings -->
+
+    <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+         6. EXPLORE
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+    <li class="nitem">
+      <a href="https://www.macdonaldhotels.co.uk/news" aria-haspopup="true">
+        Explore <span class="chev">▾</span>
+      </a>
+      <div class="mpanel">
+        <div class="minner">
+          <div class="mcols" style="grid-template-columns:1fr 1.3fr 240px">
+            <!-- Col 1 -->
+            <div class="mcol">
+              <p class="clabel">Journal &amp; Stories</p>
+              <ul class="mlinks">
+                <li><a href="https://www.macdonaldhotels.co.uk/news" class="strong">All Stories</a></li>
+              </ul>
+              <p class="clabel" style="margin-top:1.1rem">Destination Guides</p>
+              <ul class="mlinks">
+                <li><a href="https://www.macdonaldhotels.co.uk/news/things-to-do-in-bath">Things To Do in Bath</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/news/things-to-do-north-west-england">North West England Guide</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/news/top-10-autumn-walks">Top 10 Autumn Walks</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/news/best-uk-zoos">Best UK Zoos</a></li>
+                <li><a href="https://www.macdonaldhotels.co.uk/news/romantic-uk-destinations">Romantic UK Destinations</a></li>
+              </ul>
+              <a href="https://www.macdonaldhotels.co.uk/news" class="view-all">Visit the journal</a>
+            </div>
+            <!-- Col 2 -->
+            <div class="mcol">
+              <p class="clabel">Why Macdonald?</p>
+              <ul class="mlinks">
+                <li><a href="#">About Macdonald Hotels</a></li>
+                <li><a href="#">Sustainability &amp; Values</a></li>
+                <li><a href="#">Awards &amp; Recognition</a></li>
+                <li><a href="#">Careers at Macdonald</a></li>
+              </ul>
+              <p class="clabel" style="margin-top:1.1rem">Macdonald Preferred</p>
+              <div class="spain-block" style="border-color:rgba(201,160,80,0.3);background:rgba(201,160,80,0.07)">
+                <p class="sb-label" style="color:var(--gold)">★ Loyalty Programme</p>
+                <p style="font-size:11.5px;color:rgba(255,255,255,0.55);font-weight:300;line-height:1.65;margin-bottom:8px">Book direct, save more. Exclusive rates, F&amp;B credits and member-only offers.</p>
+                <a href="#" style="font-size:10px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--gold);text-decoration:none">Join free →</a>
+              </div>
+            </div>
+            <!-- Promo -->
+            <div class="mcol" style="padding:0">
+              <div class="promo" style="height:100%">
+                <div class="promo-img-placeholder" style="background:linear-gradient(135deg,#0d4a3a 0%,#1a2234 100%)">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                </div>
+                <div class="promo-body">
+                  <p class="promo-eye">Inspiration</p>
+                  <p class="promo-title">Travel Guides &amp; Stories</p>
+                  <p class="promo-desc">Destination guides, seasonal features, and insider tips from our hotels across the UK &amp; Spain.</p>
+                  <a href="https://www.macdonaldhotels.co.uk/news" class="promo-cta">Read the Journal</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mbot"><div class="mbot-inner">
+          <a href="https://www.macdonaldhotels.co.uk/news">Journal</a>
+          <span class="mbot-sep">·</span>
+          <a href="#">About Us</a>
+          <span class="mbot-sep">·</span>
+          <a href="#">Sustainability</a>
+          <span class="mbot-sep">·</span>
+          <a href="#">Careers</a>
+        </div></div>
+      </div>
+    </li><!-- /explore -->
+
+  </ul><!-- /nitems -->
+
+  <!-- CTA BUTTONS -->
+  <div class="nctas">
+    <button class="btn-ico" aria-label="Search">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+    <button class="btn-ico" aria-label="Account">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </button>
+    <a href="#" class="btn-member">Preferred ★</a>
+    <a href="https://www.macdonaldhotels.co.uk/hotels" class="btn-book">Book Now</a>
+  </div>
+
+</nav><!-- /mnav -->
+
+
+<!-- ═══ DEMO PAGE ═══ -->
+<div class="demo-hero">
+  <h1>Mega Navigation — v2</h1>
+  <p>Macdonald Hotels &amp; Resorts · Global Header · Full Property Coverage · May 2026</p>
+</div>
+
+<div class="demo-body">
+  <p class="demo-label">↑ Hover any navigation item above to open its panel</p>
+
+  <div class="demo-note">
+    <h3>What's new in v2</h3>
+    <p>
+      <strong>Hotels &amp; Resorts</strong> — now shows all 38 properties with region grouping, resort badges, and Spain highlighted. 
+      <strong>Golf</strong> — Spanish Golf Breaks and Spanish Golf Championships are explicitly featured with a dedicated Spain section and gold-highlighted course tiles. 
+      <strong>All panels</strong> — visual grid treatments, promo cards with CTAs, bottom quick-access bars, and the Macdonald Preferred loyalty thread runs throughout.
+    </p>
+  </div>
+</div>
+
+</body>
+</html>
